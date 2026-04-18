@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Appointments</title>
+  <style>
+    body { font-family: Arial; background:#f5f7fa; }
+    .container { max-width:800px; margin:40px auto; }
+    .card {
+      background:#fff;
+      padding:15px;
+      margin-bottom:10px;
+      border-radius:8px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    }
+    button {
+      padding:6px 12px;
+      border:none;
+      background:red;
+      color:#fff;
+      border-radius:4px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>My Appointments</h2>
+  <div id="apptList"></div>
+</div>
+
+<script>
+/* ================= ROLE CHECK ================= */
+const role = localStorage.getItem('demoRole');
+
+if (role !== 'patient') {
+  alert("Access denied");
+  window.location.href = "login.html";
+}
+
+/* ================= USER ================= */
+const user = JSON.parse(localStorage.getItem('demoUser') || '{}');
+
+/* ================= STORAGE ================= */
+let storageKey = "patientAppts";
+let appointments = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+/* ================= DEMO DATA ================= */
+if (appointments.length === 0) {
+  appointments = [
+    {
+      id: 1,
+      doctor: "Dr. Sharma",
+      date: "2025-04-20",
+      time: "10:00 AM",
+      status: "scheduled"
+    },
+    {
+      id: 2,
+      doctor: "Dr. Mehta",
+      date: "2025-04-10",
+      time: "2:00 PM",
+      status: "completed"
+    }
+  ];
+  localStorage.setItem(storageKey, JSON.stringify(appointments));
+}
+
+/* ================= RENDER ================= */
+function renderList() {
+  const container = document.getElementById("apptList");
+
+  if (appointments.length === 0) {
+    container.innerHTML = "<p>No appointments found</p>";
+    return;
+  }
+
+  container.innerHTML = appointments.map(a => `
+    <div class="card">
+      <h3>${a.doctor}</h3>
+      <p>Date: ${a.date}</p>
+      <p>Time: ${a.time}</p>
+      <p>Status: ${a.status}</p>
+      ${a.status === "scheduled" ? `<button onclick="cancelAppt(${a.id})">Cancel</button>` : ""}
+    </div>
+  `).join("");
+}
+
+/* ================= CANCEL ================= */
+function cancelAppt(id) {
+  const index = appointments.findIndex(a => a.id === id);
+  if (index !== -1) {
+    appointments[index].status = "cancelled";
+    localStorage.setItem(storageKey, JSON.stringify(appointments));
+    renderList();
+    alert("Appointment cancelled");
+  }
+}
+
+/* ================= INIT ================= */
+renderList();
+</script>
+
+</body>
+</html>
